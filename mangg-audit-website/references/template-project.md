@@ -6,12 +6,16 @@ dan ditanyakan ke user, jangan ditebak. Tunjukkan ke user sebelum dipakai.
 ```markdown
 # Template Testing <Nama Aplikasi>
 
-Dibuat <tanggal> dengan skill dit-tolongin-dit. Dokumen ini berisi aturan khusus project; alur umum ada di skill.
+Dibuat <tanggal> dengan skill mangg-audit-website. Dokumen ini berisi aturan khusus project; alur umum ada di skill.
 
 ## 1. Aturan khusus project
 - Bahasa & istilah menu: ...
 - Database produksi: <PostgreSQL/MySQL/...> → semua test wajib dijalankan di sini.
 - Nama database test: `<app>_test_<nama>` (unik per sesi). **Jangan pernah** memakai database aplikasi `<db_aplikasi>`.
+- Layanan luar yang wajib dipalsukan di test: <email, pembayaran, WhatsApp, API akuntansi, aplikasi lama>.
+- Pengaturan (toggle) yang dipakai di produksi: <supaya test memakai kondisi yang sama>.
+- Modul nonaktif: <cukup dicek tidak tampil di menu dan URL-nya ditolak>.
+- Keputusan bisnis yang sudah final (jangan ditanyakan ulang): <dokumen>.
 - Aturan coding yang wajib diikuti saat memperbaiki: `<path>`.
 - Kegagalan test bawaan lama (bukan regresi): <daftar atau "belum ada">.
 
@@ -36,7 +40,13 @@ Catatan: <cara memastikan env benar-benar terpakai, mis. force="true" di salinan
 | # | Grup | Menu utama | Test group | Dokumen | Prefix temuan | Status |
 |---|---|---|---|---|---|---|
 
-Urutan yang disarankan: ...
+Kelompokkan per alur kerja, bukan per tabel. Kalau ada beberapa panel (admin, pelanggan, mobile), buat peta per panel.
+Grup wajib di akhir: **Pengguna & Hak Akses**, **Laporan & Dashboard**, **Lintas sistem** (impor/export, cron, email,
+pengaturan), dan **Alur harian** (gabungan semua peran).
+
+Urutan yang disarankan: ... (uang/stok/data pribadi dulu)
+
+Dugaan awal dari membaca kode (belum dibuktikan): ...
 
 Log putaran (isi setiap selesai):
 | Tanggal | Grup | Putaran | Bug (K/T/S/R) | Bug uang/stok/jurnal | Keputusan | Test grup | Full suite | Commit |

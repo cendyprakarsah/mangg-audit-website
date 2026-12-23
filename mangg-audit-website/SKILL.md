@@ -1,14 +1,25 @@
 ---
-name: dit-tolongin-dit
-description: Audit & testing aplikasi per grup menu/modul secara bertahap (rencana uji, test alur ujung ke ujung, invarian, kasus tepi, hak akses, cetakan, laporan silang, dokumen temuan, keputusan bisnis K-xx). Pakai saat user minta "testing grup X", "audit menu X", "uji modul X putaran N", "cari bug di X", atau "dit-tolongin-dit". Use for structured QA/audit rounds of an app module, not for quick checks of a small change.
+name: mangg-audit-website
+description: Audit mendalam website & aplikasi web (error, bug, perhitungan, alur, hak akses, keamanan, performa, tampilan, laporan) per grup menu atau seluruh situs, dengan bukti dan dokumen temuan. Pakai saat user minta "audit website", "testing grup X", "audit menu X", "uji modul X putaran N", "cari bug/error di X", "cek perhitungan X", "cek alur X", atau "mangg-audit-website". Use for structured QA/audit rounds of a web app, module or public website, not for quick checks of a small change.
 ---
 
-# Dit, Tolongin Dit — audit & testing per grup menu
+# Mangg Audit Website — audit & testing website
 
 Cara kerja audit bertahap untuk aplikasi bisnis (ERP, kasir, koperasi, inventori, dsb.) dan aplikasi web lain.
 Tujuannya menemukan bug dengan bukti test, melaporkannya rapi, lalu memperbaiki hanya yang diputuskan user.
 
 ## 0. Mulai dari sini
+
+Tentukan cakupan dari permintaan user. Kalau tidak jelas, pilih yang paling sempit yang menjawabnya dan sebutkan.
+
+| Permintaan | Yang dikerjakan |
+|---|---|
+| Audit grup/menu/modul | Alur penuh bagian 2 |
+| Audit seluruh aplikasi | Pemetaan dulu: daftar menu, risiko, `cari-error.md`, `cek-statis.sh`. Usulkan urutan grup (uang/stok/data pribadi dulu), lalu satu grup per giliran |
+| Fokus: error / perhitungan / alur / keamanan / performa | Langkah 0-1, berkas fokus itu saja, lalu 9-10. Sebutkan yang tidak diperiksa |
+| Website publik (company profile, landing page) | `web-keamanan.md` bagian 3-4, `cek-halaman.py`, alur form/kontak. Tanpa jurnal/stok, tanpa template project; temuan cukup di laporan kecuali user minta dokumen |
+
+Untuk audit aplikasi:
 
 1. Cari template khusus project: `docs/TEMPLATE_TESTING.md` (atau nama serupa yang disebut `CLAUDE.md`/`AGENTS.md`).
    - **Ada** → baca seluruhnya dan ikuti. Template project **mengalahkan** skill ini bila berbeda
@@ -37,8 +48,12 @@ Tujuannya menemukan bug dengan bukti test, melaporkannya rapi, lalu memperbaiki 
    uji di git worktree terpisah yang hanya berisi perubahan sendiri. Commit/push hanya kalau user meminta.
 7. **Kesalahan yang menyangkut uang, stok, jurnal, atau kebocoran data wajib dilaporkan** walau kecil
    (selisih pembulatan, akun salah, tanggal salah, data cabang lain terlihat).
-8. Ikuti aturan coding project (mis. `.agents/rules/`, `CONTRIBUTING.md`) saat memperbaiki.
-9. **Uji bertingkat sesuai besar perubahan, jangan selalu full suite.** Full suite bisa makan puluhan menit dan
+8. **Produksi hanya dibaca.** Uji yang menulis data, mengirim payload, atau membebani server hanya di lokal/staging.
+   Email, pembayaran, dan API pihak luar dipalsukan (fake/sandbox). Jangan menyalin rahasia atau data pribadi ke dokumen.
+9. **Dugaan bukan bug.** Hasil grep, skrip, dan baca kode berstatus dugaan sampai terbukti. Yang tidak bisa dibuktikan
+   ditulis "Belum terbukti"; yang tidak sempat diperiksa ditulis "Belum diperiksa", bukan dianggap aman.
+10. Ikuti aturan coding project (mis. `.agents/rules/`, `CONTRIBUTING.md`) saat memperbaiki.
+11. **Uji bertingkat sesuai besar perubahan, jangan selalu full suite.** Full suite bisa makan puluhan menit dan
    user ingin hasil cepat.
    - Perbaikan kecil/lokal (satu form, satu laporan, satu fungsi, urutan kolom, teks): cukup test grup itu + test
      baru + test modul lain yang memanggil kode yang diubah. Setelah lulus boleh langsung commit/push kalau diminta.
@@ -50,19 +65,19 @@ Tujuannya menemukan bug dengan bukti test, melaporkannya rapi, lalu memperbaiki 
 
 | Langkah | Isi | Hasil |
 |---|---|---|
-| 0. Persiapan | Baca template project, audit grup sebelumnya, backlog, `git log` grup itu. Siapkan database test unik. Jalankan test grup yang ada sebagai **baseline**. | Baseline lulus/gagal |
-| 1. Baca kode | Controller/komponen, form, service/repository, model, job, dan semua pemanggilnya. Tulis **dugaan** D1, D2, ... (dengan `file:baris`) yang wajib dibuktikan. | Daftar dugaan |
+| 0. Persiapan | Baca template project, audit grup sebelumnya, backlog, `git log` grup itu. Siapkan database test unik. Jalankan test grup yang ada sebagai **baseline**. Kalau ada salinan data asli, jalankan pemeriksaan baseline (`references/metode-lanjutan.md` bagian 6). Ambil error yang sudah ada dari log dan job gagal (`references/cari-error.md`). | Baseline lulus/gagal |
+| 1. Baca kode | Controller/komponen, form, service/repository, model, job, dan semua pemanggilnya. Jalankan `scripts/cek-statis.sh` dan cocokkan dengan `references/pola-bug.md`. Buat tabel perpindahan status (`references/alur.md`) dan peta rumus (`references/perhitungan.md`). Tulis **dugaan** D1, D2, ... (dengan `file:baris`) yang wajib dibuktikan. | Daftar dugaan |
 | 2. Rencana uji | Tulis `docs/rencana-uji-<grup>-putaran-<n>.md` dari `references/template-dokumen.md`. Tunjukkan ke user kalau cakupannya besar atau ada yang perlu ditanyakan. | Rencana |
-| 3. Hitung manual | Hitung angka harapan **sebelum** menjalankan aplikasi (total, diskon, pajak, HPP, saldo, sisa piutang). | Angka harapan |
-| 4. Test alur | Jalankan alur lewat kode asli aplikasi (form/komponen/service), **bukan** insert langsung ke tabel. Setelah **setiap langkah** jalankan pemeriksa invarian. | Test alur |
-| 5. Kasus tepi | Validasi, batal di tiap status, tanggal mundur/periode tertutup, dobel submit, batas angka, data kosong (`references/checklist.md`). | Test kasus tepi |
-| 6. Hak akses | Tiap peran: menu sesuai izin, URL langsung ditolak (bukan error 500), aksi tanpa izin ditolak, data cabang/pemilik lain tidak bocor. | Test akses |
-| 7. Halaman & cetakan | Semua halaman grup terbuka tanpa error; cetak/PDF/Excel jalan dan **angkanya sama dengan layar**. | Smoke test |
+| 3. Hitung manual | Hitung angka harapan **sebelum** menjalankan aplikasi (total, diskon, pajak, HPP, saldo, sisa piutang). Pakai angka yang tidak bulat (`references/perhitungan.md`). | Angka harapan |
+| 4. Test alur | Jalankan alur lewat kode asli aplikasi (form/komponen/service), **bukan** insert langsung ke tabel. Setelah **setiap langkah** jalankan pemeriksa invarian. Uji juga jalur mundur, sebagian, terputus, dan bersamaan (`references/alur.md`). | Test alur |
+| 5. Kasus tepi | Validasi, batal di tiap status, tanggal mundur/periode tertutup, dobel submit, batas angka, data kosong (`references/checklist.md`), lalu **semua** `references/bug-berulang.md` yang relevan. Untuk uang/stok pakai `references/metode-lanjutan.md` (uji acak, layar vs server, urutan acak, kiriman diubah, bersamaan). | Test kasus tepi |
+| 6. Hak akses & keamanan | Tiap peran: menu sesuai izin, URL langsung ditolak (bukan error 500), aksi tanpa izin ditolak, data cabang/pemilik lain tidak bocor. Coba semua di `references/bug-berulang.md` bagian 1, lalu `references/web-keamanan.md` bagian 1. | Test akses |
+| 7. Halaman & cetakan | Semua halaman grup terbuka tanpa error; cetak/PDF/Excel jalan dan **angkanya sama dengan layar**. Cek console, network, dan lebar HP (`references/cari-error.md` bagian 3, `references/web-keamanan.md` bagian 4). | Smoke test |
 | 8. Laporan silang | Angka yang sama muncul identik di semua laporan terkait. | Test konsistensi |
 | 9. Catat temuan | Tulis di `docs/audit-bug-<grup>.md`: bug + bukti test, keputusan K-xx, yang sudah terbukti benar, sisa uji manual. Test pembukti bug diberi grup `temuan` supaya suite tidak merah. | Dokumen temuan |
 | 10. Lapor | Ringkas: jumlah bug per tingkat, ada/tidak bug uang/stok/jurnal, daftar keputusan beserta opsinya. **Berhenti, tunggu perintah.** | |
 | 11. Perbaiki | Sesuai keputusan. Pindahkan test pembukti dari grup `temuan` ke test biasa yang mengunci perilaku baru. | |
-| 12. Regresi | Test grup + test grup lain yang memakai kode yang diubah, di database produksi. Full suite hanya sesuai aturan kerja 9 (perubahan besar/app-wide, sebelum deploy, atau diminta). Bandingkan dengan kegagalan bawaan lama supaya tidak dikira regresi. | Angka lulus/gagal |
+| 12. Regresi | Test grup + test grup lain yang memakai kode yang diubah, di database produksi. Full suite hanya sesuai aturan kerja 11 (perubahan besar/app-wide, sebelum deploy, atau diminta). Bandingkan dengan kegagalan bawaan lama supaya tidak dikira regresi. | Angka lulus/gagal |
 | 13. Putaran lanjutan | Kalau perbaikan menyentuh banyak tempat, ulangi langkah 4–8 untuk bug turunan. | |
 | 14. Tutup | Perbarui dokumen temuan, backlog, dan tabel status/log putaran di template project. Commit kalau diminta. | |
 
@@ -93,18 +108,32 @@ Tujuannya menemukan bug dengan bukti test, melaporkannya rapi, lalu memperbaiki 
 - Tabel bug: ID · tingkat · apa yang salah · dampak · status.
 - Keputusan K-xx: pertanyaan, opsi (a)/(b) beserta dampaknya, rekomendasi.
 - Angka test: baseline, test baru (berapa merah sebelum perbaikan), test terkait; full suite (kalau dijalankan) dibanding kegagalan bawaan.
+- Cakupan: yang sudah diperiksa, yang belum, dan dugaan yang belum terbukti.
 - Sisa uji manual.
 - Lalu berhenti.
 
 ## 5. Contoh perintah user
 
 - "Testing grup Stok putaran 2" → langkah 0–10, lalu berhenti dan lapor.
+- "Audit website ini" → tentukan cakupan (bagian 0); aplikasi dimulai dari pemetaan, website publik langsung diperiksa.
+- "Cek perhitungan diskon di Penjualan" → fokus `references/perhitungan.md`, lalu lapor.
 - "Perbaiki S12–S14, K-S1 pilih a" → langkah 11–12, lalu perbarui dokumen.
 - "Testing semua grup" → satu grup per giliran sesuai urutan di template project; lapor per grup.
 - "Buatkan template testing untuk project ini" → langkah 0.1 (buat `docs/TEMPLATE_TESTING.md`), lalu tunggu persetujuan.
 
 ## Berkas pendukung
 
+Baca hanya yang dibutuhkan langkah itu. Path relatif terhadap folder skill ini.
+
+- `references/cari-error.md` — log, job gagal, smoke semua halaman, console/network, menelusuri sebab.
+- `references/pola-bug.md` — pola bug yang dicari saat membaca kode.
+- `references/bug-berulang.md` — bug yang terbukti berulang di banyak aplikasi; dicoba di setiap grup.
+- `references/metode-lanjutan.md` — uji acak, layar vs server, urutan aksi acak, kiriman diubah, bersamaan, data asli, urutan putaran.
+- `references/perhitungan.md` — peta rumus, diskon/pajak/pembulatan/HPP, angka uji, cara membuktikan.
+- `references/alur.md` — perpindahan status, jalur mundur/sebagian/terputus/bersamaan, alur toko dan akun.
+- `references/web-keamanan.md` — keamanan, performa, website publik, tampilan HP, aksesibilitas.
+- `scripts/cek-statis.sh <folder project>` — daftar lokasi mencurigakan (hanya membaca).
+- `scripts/cek-halaman.py <url>` — tautan putus, aset hilang, judul/deskripsi (GET saja, tanpa login).
 - `references/template-project.md` — kerangka `docs/TEMPLATE_TESTING.md` untuk project baru.
 - `references/template-dokumen.md` — template rencana uji & dokumen temuan.
 - `references/checklist.md` — contoh invarian per domain, kasus tepi umum, jebakan PostgreSQL/MySQL, laporan silang.

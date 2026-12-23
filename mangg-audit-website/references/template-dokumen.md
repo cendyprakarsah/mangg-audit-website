@@ -28,6 +28,15 @@ Commit/fitur baru yang wajib diuji: ...
 ## Fixture
 Cabang/lokasi, master data, user per peran, pengaturan (toggle), variasi konfigurasi.
 
+## Perpindahan status
+(tabel dari `alur.md`)
+
+## Peta rumus
+(tabel dari `perhitungan.md`)
+
+## Metode lanjutan yang dipakai
+(uji acak, layar vs server, urutan acak, kiriman diubah, bersamaan, data asli; yang tidak dipakai + alasannya)
+
 ## Alur (tahap T0..Tn)
 | Tahap | Isi | Angka harapan (hitung manual) |
 |---|---|---|
@@ -88,6 +97,13 @@ Rencana: `docs/rencana-uji-<grup>-putaran-<n>.md`. Kode aplikasi tidak diubah se
 - (b) ... dampaknya ...
 - Rekomendasi: (a), karena ...
 - Keputusan user: **<a/b, tanggal>**
+
+### Dugaan yang ternyata bukan bug
+(D-nomor + alasannya, supaya tidak dicurigai lagi di putaran berikut)
+
+### Temuan di data yang sudah ada
+| Pemeriksaan | Jumlah baris | Sejak | Dugaan sebab | Masih terjadi? |
+|---|---|---|---|---|
 
 ### Yang sudah terbukti benar
 (daftar alur/angka yang lolos, supaya tidak diuji ulang tanpa alasan)

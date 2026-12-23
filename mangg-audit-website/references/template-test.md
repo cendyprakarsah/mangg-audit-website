@@ -71,6 +71,37 @@ class <Grup>FlowScenarioTest extends TestCase
 }
 ```
 
+## Uji acak dengan pembanding
+
+Lihat `metode-lanjutan.md`. Pembanding tidak boleh memanggil kode aplikasi.
+
+```php
+public function test_acak_total_sama_dengan_pembanding(): void
+{
+    $seed = (int) (getenv('UJI_ACAK_SEED') ?: 20260101);
+    $jumlah = (int) (getenv('UJI_ACAK_N') ?: 40);
+    mt_srand($seed);
+    $pilih = fn (array $nilai) => $nilai[mt_rand(0, count($nilai) - 1)];
+
+    for ($i = 1; $i <= $jumlah; $i++) {
+        $input = [
+            'qty' => $pilih([1, 3, 1.5, 2.25, 12]),
+            'harga' => $pilih([1, 499, 3333, 10005, 999999]),
+            'diskon_persen' => $pilih([0, 7.5, 10, 33.3333]),
+        ];
+        $harapan = $this->pembanding($input);     // rumus dari aturan bisnis, ditulis di test
+        $dokumen = $this->simpanLewatAplikasi($input);
+
+        if (abs($dokumen->total - $harapan) >= 0.005) {
+            $this->catat("seed={$seed} kasus={$i}", json_encode($input) . " harap {$harapan}, nyata {$dokumen->total}");
+        }
+        // lanjutkan: bayar sebesar angka di layar → Lunas; retur/batal → semua saldo kembali
+    }
+
+    $this->assertTanpaTemuan();
+}
+```
+
 ## Test pembukti bug (sebelum diperbaiki)
 
 ```php
