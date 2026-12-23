@@ -23,9 +23,9 @@ sendiri atau yang ada izinnya.
 ## Pasang
 
 ```bash
-git clone https://github.com/cendyprakarsah/dit-tolongin-dit.git
+git clone https://github.com/cendyprakarsah/mangg-audit-website.git
 mkdir -p ~/.claude/skills
-ln -s "$PWD/dit-tolongin-dit/mangg-audit-website" ~/.claude/skills/mangg-audit-website
+ln -s "$PWD/mangg-audit-website/mangg-audit-website" ~/.claude/skills/mangg-audit-website
 ```
 
 Hanya untuk satu project: salin folder `mangg-audit-website/` ke `.claude/skills/` di project itu.
